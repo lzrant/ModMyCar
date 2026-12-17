@@ -1,6 +1,19 @@
 {
   "vehicles": [
     {
+      "id": 7,
+      "year": 2005,
+      "make": "Ford",
+      "model": "Mustang GT",
+      "trim": "Studio preview",
+      "profile": {
+        "id": "mustang-2005", "label": "2005 Mustang GT",
+        "assetUrl": "/models/mustang/mustang-2005.glb",
+        "attribution": { "label": "Mustang by Ricy · CC BY 4.0", "url": "/models/mustang/ATTRIBUTION.md" },
+        "dimensions": { "length": 4.8, "width": 1.9, "height": 0.85, "cabinX": 0.1, "cabinWidth": 1.8, "cabinHeight": 0.65, "wheelBase": 2.72 }
+      }
+    },
+    {
       "id": 1,
       "year": 2018,
       "make": "Subaru",
@@ -128,6 +141,9 @@
     }
   ],
   "parts": [
+    { "id": 9, "name": "Split-spoke wheel preview", "manufacturer": "ModMyCar Studio", "sku": "STUDIO-MUSTANG-SPLIT", "visual_category": "wheels", "render_key": "split-spoke", "source_url": "/models/mustang/ATTRIBUTION.md", "fitment_notes": "Illustrative wheel design only. Not a purchasable product or verified physical fitment.", "specifications": {} },
+    { "id": 10, "name": "Mesh wheel preview", "manufacturer": "ModMyCar Studio", "sku": "STUDIO-MUSTANG-MESH", "visual_category": "wheels", "render_key": "mesh-wheel", "source_url": "/models/mustang/ATTRIBUTION.md", "fitment_notes": "Illustrative wheel design only. Not a purchasable product or verified physical fitment.", "specifications": {} },
+    { "id": 11, "name": "Satin paint preview", "manufacturer": "ModMyCar Studio", "sku": "STUDIO-MUSTANG-SATIN", "visual_category": "exterior", "render_key": "satin-wrap", "source_url": "/models/mustang/ATTRIBUTION.md", "fitment_notes": "Visual finish treatment only. Not a wrap product or installation recommendation.", "specifications": {} },
     {
       "id": 1,
       "name": "RPF1 \u00b7 18\u00d78.5 +40",
@@ -234,6 +250,9 @@
     }
   ],
   "compatibility": [
+    { "part_id": 9, "vehicle_id": 7 },
+    { "part_id": 10, "vehicle_id": 7 },
+    { "part_id": 11, "vehicle_id": 7 },
     {
       "part_id": 1,
       "vehicle_id": 1

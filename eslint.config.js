@@ -10,6 +10,7 @@ export default defineConfig([
     'playwright-report',
     'test-results',
     'server/data',
+    'public/decoders',
   ]),
   {
     files: ['**/*.{js,jsx}'],

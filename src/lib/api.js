@@ -35,6 +35,7 @@ export const api = {
   health: (signal) => request('/health', { signal }),
   vehicles: (signal) => request('/vehicles', { signal }),
   parts: (id, signal) => request(`/vehicles/${id}/parts`, { signal }),
+  insights: (id, signal) => request(`/vehicles/${id}/insights`, { signal }),
   builds: (signal) => request('/builds', { signal }),
   loadBuild: (id) => request(`/builds/${encodeURIComponent(id)}`),
   saveBuild: (payload) =>

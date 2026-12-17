@@ -52,7 +52,7 @@ export default function PartsCatalog({ parts, selected, onToggle, disabled }) {
             >
               <div className="part-topline">
                 <span>{part.visual_category}</span>
-                <span className="fit-badge">Vehicle matched</span>
+                <span className="fit-badge">{part.manufacturer === 'ModMyCar Studio' ? 'Visual preview' : 'Vehicle matched'}</span>
               </div>
               <p className="manufacturer">{part.manufacturer}</p>
               <h3>{part.name}</h3>
@@ -60,7 +60,7 @@ export default function PartsCatalog({ parts, selected, onToggle, disabled }) {
               <p className="fitment">{part.fitment_notes}</p>
               <div className="part-actions">
                 <a href={part.source_url} target="_blank" rel="noreferrer">
-                  Manufacturer ↗
+                  {part.manufacturer === 'ModMyCar Studio' ? 'Model credits' : 'Manufacturer'} ↗
                 </a>
                 <button
                   disabled={disabled}

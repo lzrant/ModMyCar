@@ -25,6 +25,7 @@ export default function App() {
     [choice, setChoice] = useState({ year: '', make: '', vehicleId: '' })
   const [catalog, setCatalog] = useState({ vehicleId: null, parts: [] }),
     [selectedIds, setSelectedIds] = useState([])
+  const [insights, setInsights] = useState(null)
   const [paint, setPaint] = useState(PAINTS[0]),
     [builds, setBuilds] = useState([]),
     [mode, setMode] = useState('')
@@ -94,6 +95,13 @@ export default function App() {
       })
     return () => controller.abort()
   }, [vehicle, partsRetry])
+  useEffect(() => {
+    if (!vehicle) return
+    const controller = new AbortController()
+    setInsights(null)
+    api.insights(vehicle.id, controller.signal).then(setInsights).catch(() => {})
+    return () => controller.abort()
+  }, [vehicle])
   function changeVehicle(next) {
     setChoice(next)
     setSelectedIds([])
@@ -211,6 +219,16 @@ export default function App() {
             onChange={changeVehicle}
             disabled={loading || !!busy}
           />
+          {insights && (
+            <section className="vehicle-insights" aria-label="Vehicle insights">
+              <h2>Vehicle facts</h2>
+              {insights.fuelEconomy.length > 0 && (
+                <p>EPA estimate: {insights.fuelEconomy[0].combined} combined MPG · {insights.fuelEconomy[0].fuelType}</p>
+              )}
+              <p>{insights.recalls.length ? `${insights.recalls.length} NHTSA recall${insights.recalls.length === 1 ? '' : 's'} found` : 'No NHTSA recalls found for this model/year'}</p>
+              <small>Sources: NHTSA and EPA FuelEconomy.gov</small>
+            </section>
+          )}
           <fieldset disabled={!vehicle || !!busy} className="paint-picker">
             <legend>
               <span className="step">02</span> Find your finish

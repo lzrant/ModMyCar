@@ -6,7 +6,7 @@ import {
   presetFor,
   RENDER_PRESETS,
 } from '../shared/renderPresets.js'
-const [wheel, otherWheel, exhaust, springs, wing] = catalog.parts
+const [wheel, otherWheel, exhaust, springs, wing] = [1, 2, 3, 4, 5].map(id => catalog.parts.find(p => p.id === id))
 
 describe('catalog selection', () => {
   it('adds, replaces only the same slot, and toggles off without mutating input', () => {
@@ -21,8 +21,8 @@ describe('catalog selection', () => {
   })
   it('matches case-insensitive fragments, categories and normalized SKUs', () => {
     expect(matchParts(catalog.parts, 'ENKei rpf')).toEqual([
-      catalog.parts[0],
-      catalog.parts[5],
+      catalog.parts.find(p => p.id === 1),
+      catalog.parts.find(p => p.id === 6),
     ])
     expect(matchParts(catalog.parts, '31021 bf001')).toEqual([exhaust])
     expect(matchParts(catalog.parts, 'suspension')).toEqual([springs])

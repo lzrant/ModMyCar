@@ -13,6 +13,8 @@ export const profileType = PropTypes.shape({
   id: PropTypes.string.isRequired,
   label: PropTypes.string.isRequired,
   assetUrl: PropTypes.string,
+  rotationY: PropTypes.number,
+  attribution: PropTypes.shape({ label: PropTypes.string, url: PropTypes.string }),
   dimensions: dimensionsType.isRequired,
 })
 export const vehicleType = PropTypes.shape({

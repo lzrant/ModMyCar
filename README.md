@@ -47,6 +47,7 @@ The migration preserves existing `parts` and `compatibility` rows. It adds exact
 Year / make / model
         ↓
 GET /api/vehicles/:id/parts[?category=wheels]
+GET /api/vehicles/:id/insights
         ↓
 Selected compatible part IDs + paint color
         ├── POST /api/builds → private saved snapshot → GET /api/builds/:id
@@ -74,6 +75,7 @@ To add products: add manufacturer/SKU/source/fitment data to `server/catalog.jso
 | `GET /api/health`                                   | Active storage mode and health.                                                  |
 | `GET /api/vehicles?year=2018&make=Subaru&model=WRX` | Vehicle records, with optional exact filters.                                    |
 | `GET /api/vehicles/:id/parts?category=wheels`       | Only that vehicle's compatible parts, optionally by visual category.             |
+| `GET /api/vehicles/:id/insights`                    | Official NHTSA recalls and EPA fuel-economy data, cached server-side.              |
 | `POST /api/builds`                                  | Save `{ vehicle_id, part_ids, paint_color }`; returns snapshot ID and timestamp. |
 | `GET /api/builds`                                   | Current browser user's saved snapshots, newest first.                            |
 | `GET /api/builds/:id`                               | Restore an owned snapshot; foreign or missing IDs return 404.                    |

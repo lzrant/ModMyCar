@@ -49,10 +49,10 @@ describe('Supabase migration and PostgreSQL policies', () => {
   it('is re-runnable and preserves legacy rows while seeding normalized fitment', async () => {
     expect(
       (await db.query('select count(*)::int n from vehicles')).rows[0].n,
-    ).toBe(6)
+    ).toBe(7)
     expect(
       (await db.query('select count(*)::int n from parts')).rows[0].n,
-    ).toBe(9)
+    ).toBe(12)
     expect(
       (await db.query('select name from parts where id=1')).rows[0].name,
     ).toBe('Preserved legacy engine')
@@ -69,7 +69,7 @@ describe('Supabase migration and PostgreSQL policies', () => {
   })
   it('allows anonymous catalog reads but forbids build and catalog writes', async () => {
     await db.exec('set role anon')
-    expect((await db.query('select * from vehicles')).rows).toHaveLength(6)
+    expect((await db.query('select * from vehicles')).rows).toHaveLength(7)
     await expect(db.query('select * from builds')).rejects.toThrow(
       'permission denied',
     )

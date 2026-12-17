@@ -1,6 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import { randomUUID } from 'node:crypto'
+import { vehicleInsights } from './vehicleInsights.js'
 import { CATEGORIES } from '../shared/renderPresets.js'
 import {
   ValidationError,
@@ -71,6 +72,13 @@ export function createApp({ store, frontendOrigin }) {
     if (!(await store.vehicles()).some((v) => v.id === vehicleId))
       return res.status(404).json({ error: 'Vehicle not found.' })
     res.json(await store.parts(vehicleId, category))
+  })
+  app.get('/api/vehicles/:id/insights', async (req, res) => {
+    const vehicleId = routeId(req.params.id)
+    const vehicle = (await store.vehicles()).find((v) => v.id === vehicleId)
+    if (!vehicle) return res.status(404).json({ error: 'Vehicle not found.' })
+    res.set('Cache-Control', 'private, max-age=300')
+    res.json(await vehicleInsights(vehicle))
   })
   app.use('/api/builds', async (req, res, next) => {
     res.set('Cache-Control', 'no-store')

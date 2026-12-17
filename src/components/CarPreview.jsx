@@ -1,114 +1,54 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { createRenderPlan } from '../../shared/renderPresets.js'
-import { createGarage } from '../three/scene.js'
-import { buildCarScene } from '../three/car.js'
-import { disposeObject } from '../three/dispose.js'
+import { createGarage } from '../babylon/garage.js'
+import { loadCar } from '../babylon/car.js'
 import { profileType, partType } from '../lib/propTypes.js'
 
 export default function CarPreview({ carProfile, paint, parts }) {
-  const mountRef = useRef(null),
-    garageRef = useRef(null)
-  const [assetState, setAssetState] = useState({
-    url: null,
-    asset: null,
-    status: 'loading',
-  })
-  const [sceneError, setSceneError] = useState('')
-  const plan = useMemo(() => createRenderPlan(parts), [parts])
-  const status =
-    assetState.url === carProfile.assetUrl ? assetState.status : 'loading'
+  const canvas = useRef(null), garage = useRef(null), car = useRef(null)
+  const latest = useRef({ paint, parts })
+  const [status, setStatus] = useState('Loading 3D model…')
+  const [retry, setRetry] = useState(0)
   useEffect(() => {
-    let garage
+    let disposed = false
+    let instance
+    setStatus('Loading 3D model…')
     try {
-      garage = createGarage(mountRef.current)
-      garageRef.current = garage
+      instance = createGarage(canvas.current)
+      garage.current = instance
+      loadCar(instance.scene, carProfile).then(model => {
+        if (disposed) { model.dispose(); return }
+        car.current = model
+        model.update(latest.current.paint, createRenderPlan(latest.current.parts))
+        instance.shadows.addShadowCaster(model.root, true)
+        setStatus('3D model ready · drag to orbit · scroll to zoom')
+      }).catch(() => {
+        if (!disposed) setStatus('Model could not load. Your build can still be saved.')
+      })
     } catch {
-      setSceneError(
-        '3D preview is unavailable. Enable WebGL in your browser. Your build can still be saved.',
-      )
-      return
+      setStatus('3D preview unavailable. Your build can still be saved.')
     }
     return () => {
-      garageRef.current = null
-      garage.dispose()
+      disposed = true
+      car.current = null
+      garage.current = null
+      instance?.dispose()
     }
-  }, [])
+  }, [carProfile, retry])
   useEffect(() => {
-    let cancelled = false,
-      loadedAsset
-    if (!carProfile.assetUrl) {
-      setAssetState({ url: null, asset: null, status: 'procedural' })
-      return
-    }
-    new GLTFLoader().load(
-      carProfile.assetUrl,
-      (gltf) => {
-        if (cancelled) {
-          disposeObject(gltf.scene)
-          return
-        }
-        loadedAsset = gltf.scene
-        setAssetState({
-          url: carProfile.assetUrl,
-          asset: gltf.scene,
-          status: 'ready',
-        })
-      },
-      undefined,
-      () => {
-        if (!cancelled)
-          setAssetState({
-            url: carProfile.assetUrl,
-            asset: null,
-            status: 'fallback',
-          })
-      },
-    )
-    return () => {
-      cancelled = true
-      if (loadedAsset) disposeObject(loadedAsset)
-    }
-  }, [carProfile.assetUrl])
-  useEffect(() => {
-    const garage = garageRef.current
-    if (!garage) return
-    const asset =
-      assetState.url === carProfile.assetUrl ? assetState.asset : null
-    const car = buildCarScene({ carProfile, paint, plan, asset })
-    garage.turntable.add(car)
-    return () => {
-      garage.turntable.remove(car)
-      disposeObject(car)
-    }
-  }, [carProfile, paint, plan, assetState])
-  return (
-    <>
-      <div
-        className="car-canvas"
-        ref={mountRef}
-        aria-label={`${carProfile.label} interactive 3D preview`}
-      />
-      <div className="preview-status" role="status">
-        {sceneError ||
-          (status === 'loading' ? (
-            <>
-              <span className="spinner" /> Loading 3D model…
-            </>
-          ) : status === 'fallback' ? (
-            'Model could not load. Showing the detailed procedural preview.'
-          ) : status === 'procedural' ? (
-            'Detailed procedural preview'
-          ) : (
-            '3D model ready · drag to orbit · scroll to zoom'
-          ))}
-      </div>
-    </>
-  )
+    latest.current = { paint, parts }
+    car.current?.update(paint, createRenderPlan(parts))
+    if (car.current) garage.current?.shadows.addShadowCaster(car.current.root, true)
+  }, [paint, parts])
+  return <>
+    <div className="car-canvas"><canvas ref={canvas} aria-label={`${carProfile.label} interactive 3D preview`} /></div>
+    <div className="preview-status" role="status">{status}</div>
+    <div className="camera-views" aria-label="Camera views">
+      {['studio', 'front', 'side', 'rear'].map(view => <button key={view} onClick={() => garage.current?.view(view)}>{view}</button>)}
+      {status.includes('could not') && <button onClick={() => setRetry(r => r + 1)}>Retry model</button>}
+    </div>
+    {carProfile.attribution && <a className="model-credit" href={carProfile.attribution.url} target="_blank" rel="noreferrer">{carProfile.attribution.label}</a>}
+  </>
 }
-CarPreview.propTypes = {
-  carProfile: profileType.isRequired,
-  paint: PropTypes.string.isRequired,
-  parts: PropTypes.arrayOf(partType).isRequired,
-}
+CarPreview.propTypes = { carProfile: profileType.isRequired, paint: PropTypes.string.isRequired, parts: PropTypes.arrayOf(partType).isRequired }
